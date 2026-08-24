@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Fighter Rebirth Simulator</title>
+<style>
+  :root{
+    --bg:#121014;
+    --panel:#1b171d;
+    --panel2:#211c24;
+    --line:#332c38;
+    --gold:#e8b74b;
+    --red:#c73a3a;
+    --cyan:#4bc7d9;
+    --green:#4caf6e;
+    --text:#ece7ee;
+    --muted:#948d9c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 20% -10%, #241d29 0%, transparent 45%),
+      radial-gradient(circle at 90% 10%, #1c2226 0%, transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family: 'Segoe UI', 'Noto Sans Thai', sans-serif;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+  h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight:900;
+    font-size:34px;
+    letter-spacing:0.5px;
+    margin:0 0 4px;
+    background: linear-gradient(90deg,#f2d38a,#e8b74b 40%,#c73a3a);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .sub{color:var(--muted);font-size:14px;margin-bottom:28px;line-height:1.6;}
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:14px;
+    margin-bottom:20px;
+  }
+  @media (max-width:640px){ .grid{grid-template-columns:1fr;} }
+  .card{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+  }
+  .card h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--gold);
+    margin:0 0 12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+  label{
+    display:block;
+    font-size:12.5px;
+    color:var(--muted);
+    margin:10px 0 4px;
+  }
+  input[type=number]{
+    width:100%;
+    background:#0f0d11;
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:14px;
+  }
+  input[type=range]{width:100%;accent-color:var(--red);}
+  .ratio-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px;}
+  .toggle{
+    display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--text);
+  }
+  .toggle input{accent-color:var(--red);width:16px;height:16px;}
+  button{
+    width:100%;
+    margin-top:6px;
+    background: linear-gradient(180deg,#d94a4a,#a52929);
+    border:1px solid #7a1f1f;
+    color:#fff;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.5px;
+    padding:13px;
+    border-radius:8px;
+    cursor:pointer;
+    box-shadow: 0 4px 14px rgba(199,58,58,0.25);
+  }
+  button:hover{filter:brightness(1.08);}
+  .results{margin-top:26px;}
+  .results h2{
+    font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--cyan);
+    border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px;
+  }
+  .stat-row{
+    display:flex;justify-content:space-between;
+    padding:9px 0;border-bottom:1px dashed var(--line);
+    font-size:14.5px;
+  }
+  .stat-row span:first-child{color:var(--muted);}
+  .stat-row span:last-child{font-weight:700;}
+  .final-box{
+    margin-top:18px;
+    background: var(--panel2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+  }
+  .final-box h3{margin:0 0 10px;font-size:14px;color:var(--gold);}
+  .stat-pill-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .pill{
+    background:#0f0d11;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 14px;
+    min-width:90px;
+    text-align:center;
+  }
+  .pill .lbl{font-size:11px;color:var(--muted);letter-spacing:0.5px;}
+  .pill .val{font-size:20px;font-weight:800;color:var(--green);margin-top:2px;}
+  .note{
+    font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:16px;
+    background:rgba(75,199,217,0.06);
+    border-left:3px solid var(--cyan);
+    padding:10px 14px;border-radius:0 6px 6px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Fighter Rebirth Simulator</h1>
+  <div class="sub">จำลองลูป "เทรน → ชน Max Overall → Rebirth" จนสุดเพดาน แล้วดูว่าเทรนสถานีไหนไปกี่ครั้ง และค่าสเตตัสสุดท้ายจะได้เท่าไหร่<br>
+  ตัวเลขในเกม (เพดานเริ่มต้น, เพดานสูงสุด, ต้นทุน token) ยังไม่ยืนยัน — ปรับค่าด้านล่างตามที่เจอในเกมจริงได้เลย</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>ค่าตั้งต้นตัวนักชก</h2>
+      <label>Overall ปัจจุบัน (ตอนนี้)</label>
+      <input type="number" id="startOverall" value="30">
+      <label>Max Overall เพดานที่มีอยู่แล้วตอนนี้</label>
+      <input type="number" id="startMax" value="102">
+      <label>Overall ที่รีเซ็ตกลับไปทุกครั้งหลัง rebirth (เช่น 30)</label>
+      <input type="number" id="resetOverall" value="30">
+      <label>เพดานสูงสุดที่ต้องการไปให้ถึง (ใส่ 102 เท่ากับเพดานปัจจุบัน ถ้าไม่คิดจะ rebirth เกิน 102 ต่อ)</label>
+      <input type="number" id="ceiling" value="102">
+    </div>
+
+    <div class="card">
+      <h2>กลไกเทรน</h2>
+      <label>จำนวนเทรนต่อ Overall +1 แต้ม</label>
+      <input type="number" id="perOvr" value="10">
+      <div class="toggle">
+        <input type="checkbox" id="lockToggle" checked>
+        <span>ล็อกเทรนทันทีที่ Overall ชนเพดาน (เทรนต่อไม่ได้จนกว่าจะ rebirth)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>สถานีเทรน — ค่าที่ได้ต่อครั้ง</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;">
+      <thead>
+        <tr style="color:var(--muted);text-align:left;">
+          <th style="padding:6px 4px;">สถานี</th>
+          <th style="padding:6px 4px;">PWR</th>
+          <th style="padding:6px 4px;">ENDR</th>
+          <th style="padding:6px 4px;">DEX</th>
+          <th style="padding:6px 4px;">AGL</th>
+          <th style="padding:6px 4px;">STM</th>
+        </tr>
+      </thead>
+      <tbody id="stationTable"></tbody>
+    </table>
+    <div class="note" style="margin-top:14px;">กรอกสัดส่วน % ของเทรนทั้งหมดที่จะแบ่งให้แต่ละสถานี — ต้องรวมกันได้ 100% (เครื่องมือจะเตือนถ้าไม่ครบ)</div>
+  </div>
+
+  <div class="card">
+    <h2>ตรวจสอบสัดส่วนก่อนคำนวณ</h2>
+    <div class="stat-row"><span>รวม % ที่แบ่งให้ทุกสถานี</span><span id="ratioSum">100%</span></div>
+    <label>ถ้าเทรนต่อได้เกินเพดาน (ปลดล็อก) — จะเทรนเพิ่มอีกกี่ครั้งในหน้าต่างสุดท้าย</label>
+    <input type="number" id="extraTrain" value="0">
+  </div>
+
+  <button onclick="simulate()">คำนวณลูปทั้งหมด</button>
+
+  <div class="results" id="resultsBox" style="display:none;">
+    <h2>ผลจำลอง</h2>
+    <div class="stat-row"><span>จำนวนรอบ Rebirth ที่ต้องทำ</span><span id="rRebirths"></span></div>
+    <div class="stat-row"><span>เทรนทั้งหมดก่อนถึงเพดานแรก (เฟส 0)</span><span id="rPhase0"></span></div>
+    <div class="stat-row"><span>เทรนรอบแรกหลัง rebirth (30 → เพดาน+1)</span><span id="rFirstCycle"></span></div>
+    <div class="stat-row"><span>เทรนรอบสุดท้าย (30 → เพดานสูงสุด) = หน้าต่างปั้มสเตตัส</span><span id="rLastCycle"></span></div>
+    <div class="stat-row"><span>รวมเทรนทั้งการเดินทาง (ทุกรอบสะสม)</span><span id="rTotalTrain"></span></div>
+
+    <div class="final-box">
+      <h3>สเตตัสสุดท้าย ณ เพดานสูงสุด (หลัง rebirth รอบสุดท้าย ไม่ rebirth ต่อแล้ว)</h3>
+      <div class="stat-pill-row">
+        <div class="pill"><div class="lbl">PWR</div><div class="val" id="finalPWR"></div></div>
+        <div class="pill"><div class="lbl">ENDR</div><div class="val" id="finalENDR"></div></div>
+        <div class="pill"><div class="lbl">DEX</div><div class="val" id="finalDEX"></div></div>
+        <div class="pill"><div class="lbl">AGL</div><div class="val" id="finalAGL"></div></div>
+        <div class="pill"><div class="lbl">STM</div><div class="val" id="finalSTM"></div></div>
+      </div>
+      <h3 style="margin-top:16px;">จำนวนครั้งที่เทรนแต่ละสถานี</h3>
+      <div class="stat-pill-row" id="stationUsageRow"></div>
+      <div class="note" id="lockNote"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATIONS = [
+  { id:'pullups',   name:'Pull Ups',        gains:{PWR:1, ENDR:3, DEX:0, AGL:0, STM:0}, pct:35 },
+  { id:'bench',     name:'Bench Press',     gains:{PWR:3, ENDR:0, DEX:0, AGL:0, STM:0}, pct:25 },
+  { id:'bag',       name:'Punching Bag',    gains:{PWR:1, ENDR:0, DEX:2, AGL:0, STM:0}, pct:15 },
+  { id:'tmAgl',     name:'Treadmill [AGL]', gains:{PWR:0, ENDR:0, DEX:0, AGL:1, STM:0}, pct:10 },
+  { id:'tmStm',     name:'Treadmill [STM]', gains:{PWR:0, ENDR:0, DEX:0, AGL:0, STM:3}, pct:15 },
+];
+
+function renderStationTable(){
+  const tbody = document.getElementById('stationTable');
+  tbody.innerHTML = '';
+  STATIONS.forEach(st => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--line)';
+    tr.innerHTML = `
+      <td style="padding:6px 4px;">
+        <div style="font-weight:600;margin-bottom:2px;">${st.name}</div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <input type="number" id="${st.id}_pct" value="${st.pct}" style="width:56px;padding:4px 6px;font-size:12px;">
+          <span style="color:var(--muted);font-size:11px;">%</span>
+        </div>
+      </td>
+      <td style="padding:6px 4px;"><input type="number" id="${st.id}_PWR" value="${st.gains.PWR}" style="width:52px;padding:4px 6px;font-size:12px;"></td>
+      <td style="padding:6px 4px;"><input type="number" id="${st.id}_ENDR" value="${st.gains.ENDR}" style="width:52px;padding:4px 6px;font-size:12px;"></td>
+      <td style="padding:6px 4px;"><input type="number" id="${st.id}_DEX" value="${st.gains.DEX}" style="width:52px;padding:4px 6px;font-size:12px;"></td>
+      <td style="padding:6px 4px;"><input type="number" id="${st.id}_AGL" value="${st.gains.AGL}" style="width:52px;padding:4px 6px;font-size:12px;"></td>
+      <td style="padding:6px 4px;"><input type="number" id="${st.id}_STM" value="${st.gains.STM}" style="width:52px;padding:4px 6px;font-size:12px;"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  STATIONS.forEach(st => {
+    document.getElementById(`${st.id}_pct`).addEventListener('input', updateRatioSum);
+  });
+  updateRatioSum();
+}
+
+function updateRatioSum(){
+  let sum = 0;
+  STATIONS.forEach(st => sum += Number(document.getElementById(`${st.id}_pct`).value || 0));
+  const el = document.getElementById('ratioSum');
+  el.textContent = sum + '%';
+  el.style.color = sum === 100 ? 'var(--green)' : 'var(--red)';
+}
+
+function simulate(){
+  const startOverall = Number(document.getElementById('startOverall').value);
+  const startMax = Number(document.getElementById('startMax').value);
+  const resetOverall = Number(document.getElementById('resetOverall').value);
+  const ceiling = Number(document.getElementById('ceiling').value);
+  const perOvr = Number(document.getElementById('perOvr').value);
+  const lock = document.getElementById('lockToggle').checked;
+  const extraTrain = Number(document.getElementById('extraTrain').value);
+
+  const rebirths = Math.max(0, ceiling - startMax);
+  const phase0 = Math.max(0, (startMax - startOverall)) * perOvr;
+
+  let totalCycleTrain = 0;
+  let lastCycleTrain = 0;
+  let firstCycleTrain = 0;
+  for (let k = 1; k <= rebirths; k++) {
+    const cap_k = startMax + k;
+    const trainings_k = Math.max(0, cap_k - resetOverall) * perOvr;
+    totalCycleTrain += trainings_k;
+    if (k === rebirths) lastCycleTrain = trainings_k;
+    if (k === 1) firstCycleTrain = trainings_k;
+  }
+
+  let finalWindow;
+  if (rebirths > 0) {
+    finalWindow = lastCycleTrain + extraTrain;
+  } else {
+    finalWindow = phase0 + extraTrain;
+  }
+
+  const totalTrain = phase0 + totalCycleTrain + extraTrain;
+
+  // read station config + normalize percentages against finalWindow
+  const stats = { PWR:150, ENDR:150, DEX:150, AGL:150, STM:150 };
+  const usage = {};
+  let pctSum = 0;
+  STATIONS.forEach(st => pctSum += Number(document.getElementById(`${st.id}_pct`).value || 0));
+
+  STATIONS.forEach(st => {
+    const pct = Number(document.getElementById(`${st.id}_pct`).value || 0);
+    const share = pctSum > 0 ? pct / pctSum : 0;
+    const count = Math.round(finalWindow * share);
+    usage[st.id] = count;
+    ['PWR','ENDR','DEX','AGL','STM'].forEach(stat => {
+      const rate = Number(document.getElementById(`${st.id}_${stat}`).value || 0);
+      stats[stat] += count * rate;
+    });
+  });
+
+  document.getElementById('rRebirths').textContent = rebirths.toLocaleString() + ' ครั้ง';
+  document.getElementById('rPhase0').textContent = phase0.toLocaleString() + ' ครั้ง';
+  document.getElementById('rFirstCycle').textContent = firstCycleTrain.toLocaleString() + ' ครั้ง';
+  document.getElementById('rLastCycle').textContent = lastCycleTrain.toLocaleString() + ' ครั้ง';
+  document.getElementById('rTotalTrain').textContent = totalTrain.toLocaleString() + ' ครั้ง';
+
+  document.getElementById('finalPWR').textContent = stats.PWR.toLocaleString();
+  document.getElementById('finalENDR').textContent = stats.ENDR.toLocaleString();
+  document.getElementById('finalDEX').textContent = stats.DEX.toLocaleString();
+  document.getElementById('finalAGL').textContent = stats.AGL.toLocaleString();
+  document.getElementById('finalSTM').textContent = stats.STM.toLocaleString();
+
+  const usageRow = document.getElementById('stationUsageRow');
+  usageRow.innerHTML = '';
+  STATIONS.forEach(st => {
+    const div = document.createElement('div');
+    div.className = 'pill';
+    div.innerHTML = `<div class="lbl">${st.name}</div><div class="val" style="color:var(--cyan);">${usage[st.id].toLocaleString()}</div>`;
+    usageRow.appendChild(div);
+  });
+
+  document.getElementById('lockNote').textContent = lock
+    ? (rebirths > 0
+        ? 'เพราะ Overall รีเซ็ตกลับ ' + resetOverall + ' ทุกรอบ รอบสุดท้ายก่อนหยุด rebirth ต้องไต่จาก ' + resetOverall + ' ยาวไปจนถึงเพดานสูงสุด (' + lastCycleTrain + ' ครั้ง) — นั่นคือหน้าต่างที่ใช้ปั้มสเตตัสเกิน 150 ได้จริง'
+        : 'ไม่มีรอบ rebirth เพิ่มเติม (เพดานเป้าหมาย = เพดานปัจจุบัน) หน้าต่างที่ใช้ปั้มสเตตัสคือการไต่ครั้งเดียวจาก ' + startOverall + ' ไปแตะเพดาน ' + startMax + ' (' + phase0 + ' ครั้ง) — พอ Overall ชนเพดานจะเทรนต่อไม่ได้จนกว่าจะ rebirth')
+    : 'ปลดล็อกเทรนต่อได้เกินเพดาน: ค่าที่ได้จะรวม extra training ที่ใส่ไว้ด้วย บวกเพิ่มกับหน้าต่างเทรนหลัก (' + finalWindow + ' ครั้ง)';
+
+  document.getElementById('resultsBox').style.display = 'block';
+}
+
+renderStationTable();
+simulate();
+</script>
+</body>
+</html>
